@@ -1,5 +1,6 @@
 import { DynamicModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { BlockEntity, PostEntity, UserEntity } from 'src/core/entities';
 
 /**
  * This module is built for registering and managing database
@@ -28,6 +29,7 @@ export class DatabaseModule {
           database: 'sample_blog_db',
           autoLoadEntities: true,
           synchronize: true,
+          entities: [UserEntity, PostEntity, BlockEntity],
         }),
       ],
     };

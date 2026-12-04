@@ -25,7 +25,8 @@ export class PostEntity extends BaseEntity {
 
   @OneToOne(EntityNames.USERS)
   @JoinColumn({
-    referencedColumnName: 'authorId',
+    referencedColumnName: 'id',
+    name: 'authorId',
   })
   author!: UserEntity;
 

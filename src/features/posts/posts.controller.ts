@@ -1,7 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { UserModel } from '../auth/model/user.model';
 
 @Controller('posts')
 export class PostsController {
@@ -23,6 +33,9 @@ export class PostsController {
   }
 
   @Patch(':id')
+  @ApiOkResponse({
+    type: UserModel,
+  })
   update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
     return this.postsService.update(+id, updatePostDto);
   }
