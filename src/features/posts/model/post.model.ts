@@ -44,8 +44,8 @@ export class PostModel implements PostEntity {
   createdAt!: Date;
 
   @Expose()
-  updatedAt!: Date;
+  updatedAt!: Date | null;
 
   @Expose()
-  deletedAt!: Date;
+  deletedAt!: Date | null;
 }

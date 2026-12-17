@@ -9,6 +9,7 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { DatabaseErrorHandlerInterceptor } from './core/exception-handler/database.interceptor';
+import { Request, Response } from 'express';
 
 function configureSwagger(
   app: INestApplication<any>,
@@ -26,8 +27,12 @@ function configureSwagger(
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documentFactory);
 
+  app.use('/docs/json', (_: Request, res: Response) => {
+    res.status(200).json(documentFactory());
+  });
+
   Logger.log(
-    '📄 Swagger documentation generated, it is available at /docs',
+    '📄 Swagger documentation generated, it is available at /docs & /docs/json',
     SwaggerModule.name,
   );
 }

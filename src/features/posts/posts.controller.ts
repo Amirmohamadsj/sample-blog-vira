@@ -1,47 +1,77 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+} from '@nestjs/swagger';
+import { Protected } from 'src/core/decorators/protected.decorator';
+import { AuthorizationGuard } from 'src/core/guards/authorization.guard';
+import { PaginationQueryModel } from 'src/core/model/pagination-query.model';
+import { CreatePostModel } from './model/create-post.model';
+import { ListedPostModel } from './model/listed-post.model';
+import { PostModel } from './model/post.model';
+import { UpdatePostModel } from './model/update-post.model';
 import { PostsService } from './posts.service';
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
-import { ApiOkResponse } from '@nestjs/swagger';
-import { UserModel } from '../auth/model/user.model';
+import { TokenData } from 'src/core/decorators/token-data.decorator';
+import { TokenModel } from 'src/infra/credentials/models/token.model';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Post()
-  create(@Body() createPostDto: CreatePostDto) {
-    return this.postsService.create(createPostDto);
+  @ApiCreatedResponse({
+    type: PostModel,
+  })
+  @Protected()
+  create(
+    @Body() createPostDto: CreatePostModel,
+    @TokenData() token: TokenModel,
+  ) {
+    return this.postsService.create(createPostDto.setAuthorId(token.userId));
   }
 
   @Get()
-  findAll() {
-    return this.postsService.findAll();
+  @ApiOkResponse({
+    type: ListedPostModel,
+  })
+  @UseGuards(AuthorizationGuard)
+  findAll(@Query() query: PaginationQueryModel) {
+    return this.postsService.findAll(query);
   }
 
   @Get(':id')
+  @ApiOkResponse({
+    type: PostModel,
+  })
   findOne(@Param('id') id: string) {
-    return this.postsService.findOne(+id);
+    return this.postsService.findOne(id);
   }
 
   @Patch(':id')
   @ApiOkResponse({
-    type: UserModel,
+    type: PostModel,
   })
-  update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
-    return this.postsService.update(+id, updatePostDto);
+  update(@Param('id') id: string, @Body() updatePostDto: UpdatePostModel) {
+    return this.postsService.update(id, updatePostDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.postsService.remove(+id);
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  async remove(@Param('id') id: string) {
+    await this.postsService.remove(id);
   }
 }

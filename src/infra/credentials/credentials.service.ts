@@ -8,8 +8,11 @@ export class CredentialsService {
   private readonly jwtConfig!: { algorithm: Algorithm; key: string | Buffer };
 
   generateToken(token: TokenModel) {
+    const now = new Date();
+    now.setHours(now.getHours() + 3);
     return sign(token.toPayload(), this.jwtConfig.key, {
       algorithm: this.jwtConfig.algorithm,
+      expiresIn: '15m',
     });
   }
 
@@ -17,9 +20,6 @@ export class CredentialsService {
     const response = verify(token, this.jwtConfig.key, {
       algorithms: [this.jwtConfig.algorithm],
     });
-    if (typeof response === 'object') {
-      throw new Error('Invalid token');
-    }
-    return TokenModel.create(response);
+    return TokenModel.create(response as TokenModel);
   }
 }

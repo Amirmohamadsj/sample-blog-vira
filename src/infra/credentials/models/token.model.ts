@@ -15,10 +15,10 @@ export class TokenModel {
   iat!: number;
 
   toPayload() {
-    return JSON.stringify({
+    return {
       userId: this.userId,
       email: this.email,
-    });
+    };
   }
 
   static fromUserEntity(user: UserEntity) {

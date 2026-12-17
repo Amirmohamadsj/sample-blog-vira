@@ -1,5 +1,5 @@
 import { InternalServerErrorException, Logger } from '@nestjs/common';
-import { ApiSchema } from '@nestjs/swagger';
+import { ApiProperty, ApiSchema } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmpty, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { PostEntity } from 'src/core/entities';
@@ -11,11 +11,21 @@ export class CreatePostModel {
   @IsString()
   @IsNotEmpty()
   @MaxLength(128)
+  @ApiProperty({
+    maxLength: 128,
+    type: 'string',
+    example: 'Fake post',
+  })
   title!: string;
 
   @IsString()
   @MaxLength(255)
   @IsNotEmpty()
+  @ApiProperty({
+    maxLength: 255,
+    type: 'string',
+    example: 'Fake post description',
+  })
   summary!: string;
 
   @IsEmpty()

@@ -1,12 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PostEntity } from 'src/core/entities';
-import { Repository } from 'typeorm';
-import { UpdatePostDto } from './dto/update-post.dto';
-import { CreatePostModel } from './model/create-post.model';
-import { PostModel } from './model/post.model';
 import { PaginationQueryModel } from 'src/core/model/pagination-query.model';
+import { Repository } from 'typeorm';
+import { CreatePostModel } from './model/create-post.model';
 import { ListedPostModel } from './model/listed-post.model';
+import { PostModel } from './model/post.model';
 import { UpdatePostModel } from './model/update-post.model';
 
 @Injectable()
@@ -39,10 +38,11 @@ export class PostsService {
       .where('id = :id', { id })
       .returning('*')
       .execute();
-    return new PostModel(post.raw[0] as PostEntity);
+    return new PostModel((post.raw as unknown[])[0] as PostEntity);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} post`;
+  async remove(id: string) {
+    const response = await this._postsRepo.delete(id);
+    if (!response.affected) throw new NotFoundException('Post not found');
   }
 }

@@ -6,10 +6,12 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { BlocksService } from './blocks.service';
 import { CreateBlockDto } from './dto/create-block.dto';
 import { UpdateBlockDto } from './dto/update-block.dto';
+import { AuthorizationGuard } from 'src/core/guards/authorization.guard';
 
 @Controller('blocks')
 export class BlocksController {
@@ -21,6 +23,7 @@ export class BlocksController {
   }
 
   @Get()
+  @UseGuards(AuthorizationGuard)
   findAll() {
     return this.blocksService.findAll();
   }

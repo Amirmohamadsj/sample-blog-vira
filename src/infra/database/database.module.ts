@@ -15,7 +15,7 @@ export class DatabaseModule {
    *
    * @version 0.0.1-beta
    */
-  public static forRoot(): DynamicModule {
+  public static forRoot(schema: string = 'public'): DynamicModule {
     return {
       module: DatabaseModule,
       global: true,
@@ -26,6 +26,7 @@ export class DatabaseModule {
           port: 5432,
           username: 'postgres',
           password: '123456',
+          schema,
           database: 'sample_blog_db',
           autoLoadEntities: true,
           synchronize: true,
