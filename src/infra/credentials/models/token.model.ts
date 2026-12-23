@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsUUID, validateSync } from 'class-validator';
 import type { UserEntity } from 'src/core/entities';
 
 export class TokenModel {
@@ -28,14 +28,28 @@ export class TokenModel {
     return model;
   }
 
-  static create(user: string): TokenModel;
-  static create(user: TokenModel): TokenModel;
-  static create(user: TokenModel | string) {
-    if (typeof user === 'string') {
-      const payload = JSON.parse(user) as TokenModel;
-      return Object.assign(new TokenModel(), payload);
+  static create(user:unknown):TokenModel{
+    let payload = user;
+
+    if(typeof payload ==='string'){
+      payload = JSON.parse(payload);
     }
-    const model = new TokenModel();
-    return Object.assign(model, user);
+
+    if(typeof payload !=='object' || payload === null || Array.isArray(payload)){
+      throw new Error('Invalid token payload')
+    }
+
+    const model = Object.assign(new TokenModel() , payload);
+
+    const errors = validateSync(model);
+
+    if(errors.length > 0 ){
+      throw new Error('Invalid token payload');
+    }
+
+    return model
+    
+
+
   }
 }

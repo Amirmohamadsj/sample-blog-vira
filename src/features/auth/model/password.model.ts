@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
-import { createHash } from 'crypto';
 
 export abstract class PasswordModel {
   @ApiProperty({
@@ -17,7 +16,5 @@ export abstract class PasswordModel {
   @MaxLength(32)
   password!: string;
 
-  get passwordHash(): string {
-    return createHash('md5').update(this.password).digest('hex');
-  }
+ 
 }

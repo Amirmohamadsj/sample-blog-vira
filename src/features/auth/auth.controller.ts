@@ -29,10 +29,11 @@ export class AuthController {
   @Post('sign-in')
   @ApiResponse({
     type: AuthModel,
-    status: HttpStatus.CREATED,
+    status: HttpStatus.OK,
   })
+  @HttpCode(HttpStatus.OK)
   public async signIn(@Body() data: SignInModel): Promise<AuthModel> {
-    const signedInUser = await this.authService.singIn(data);
+    const signedInUser = await this.authService.signIn(data);
     const token = this.credentialsService.generateToken(
       TokenModel.fromUserEntity(signedInUser),
     );
@@ -42,11 +43,11 @@ export class AuthController {
   @Post('sign-up')
   @ApiResponse({
     type: AuthModel,
-    status: HttpStatus.OK,
+    status: HttpStatus.CREATED,
   })
-  @HttpCode(HttpStatus.OK)
+  @HttpCode(HttpStatus.CREATED)
   public async signUp(@Body() data: SignUpModel): Promise<AuthModel> {
-    const signedInUser = await this.authService.singUp(data);
+    const signedInUser = await this.authService.signUp(data);
     const token = this.credentialsService.generateToken(
       TokenModel.fromUserEntity(signedInUser),
     );
